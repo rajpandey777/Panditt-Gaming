@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rishuraj Games — World Off Roading</title>
+  <meta name="description" content="Rishuraj Games — 70 real-world vehicles and 70 iconic world locations in a 2D physics off-roading racing game." />
+  <meta property="og:title" content="Rishuraj Games — Off Roading" />
+  <meta property="og:description" content="Drive 70 vehicles from BMX to NASA Lunar Rover across 70 world locations!" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== MENU / GARAGE OVERLAY ==================== -->
+    <div id="menu-screen" class="screen active">
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-badge" aria-label="Rishuraj Games Logo">
+            <svg viewBox="0 0 64 64" class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="rg-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff6b00" />
+                  <stop offset="55%" stop-color="#ff9e00" />
+                  <stop offset="100%" stop-color="#e11d48" />
+                </linearGradient>
+                <linearGradient id="rg-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <!-- Racing Shield / Hexagon -->
+              <polygon points="32,3 58,15 58,45 32,61 6,45 6,15" fill="#0f172a" stroke="url(#rg-bg)" stroke-width="3.5" />
+              <polygon points="32,7 54,17 54,43 32,57 10,43 10,17" fill="url(#rg-bg)" opacity="0.16" />
+              <!-- Speed Slash -->
+              <path d="M12 21 L22 21 L18 26 L10 26 Z" fill="#fbbf24" opacity="0.85" />
+              <!-- Stylized RG Monogram -->
+              <text x="32" y="40" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="900" font-style="italic" font-size="25" letter-spacing="-1.5" fill="url(#rg-bg)">RG</text>
+              <polygon points="32,3 58,15 32,31 6,15" fill="url(#rg-shine)" />
+            </svg>
+          </div>
+          <div>
+            <h1>RISHURAJ GAMES</h1>
+            <p class="subtitle">Indian Cars • Iconic Roads • Off Roading</p>
+            <p class="brand-tagline">इस गेम को Hill Climb से तुलना करने वाले, कृपया इस गेम से दूर रहें</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="coin-pill" title="Total Coins">
+            <span class="coin-icon">🪙</span>
+            <span id="menu-coins">0</span>
+          </div>
+          <button id="menu-sound-btn" class="icon-btn" title="Toggle Sound">🔊</button>
+        </div>
+      </header>
+
+      <nav class="menu-tabs">
+        <button class="tab-btn active" data-tab="vehicles">🚗 VEHICLES</button>
+        <button class="tab-btn" data-tab="stages">🗺️ STAGES</button>
+        <button class="tab-btn" data-tab="upgrades">🔧 TUNE UP</button>
+      </nav>
+
+      <main class="menu-content">
+        <!-- Vehicles Tab -->
+        <section id="tab-vehicles" class="tab-panel active">
+          <div id="vehicles-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- Stages Tab -->
+        <section id="tab-stages" class="tab-panel">
+          <div id="stages-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- Upgrades Tab -->
+        <section id="tab-upgrades" class="tab-panel">
+          <div class="tune-header">
+            <div class="tune-vehicle-info">
+              <h2 id="tune-vehicle-name">Maruti 800</h2>
+              <p id="tune-vehicle-desc">Classic Desi Hatchback</p>
+            </div>
+            <canvas id="tune-preview-canvas" width="240" height="120"></canvas>
+          </div>
+          <div id="upgrades-grid" class="upgrades-grid"></div>
+        </section>
+      </main>
+
+      <footer class="menu-footer">
+        <div class="selected-summary">
+          <div>
+            <span class="summary-label">VEHICLE</span>
+            <strong id="summary-vehicle">Maruti 800</strong>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <span class="summary-label">STAGE</span>
+            <strong id="summary-stage">Leh-Ladakh Pass</strong>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <span class="summary-label">BEST</span>
+            <strong id="summary-best">0 m</strong>
+          </div>
+        </div>
+        <button id="start-btn" class="play-btn">START RACE ▶</button>
+      </footer>
+    </div>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <div id="game-screen" class="screen">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD -->
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="fuel-box">
+            <span class="fuel-icon">⛽</span>
+            <div class="fuel-bar-track">
+              <div id="hud-fuel-fill" class="fuel-bar-fill"></div>
+            </div>
+          </div>
+          <div class="hud-stats">
+            <div class="stat-pill">🪙 <span id="hud-coins">0</span></div>
+            <div class="stat-pill">📍 <span id="hud-distance">0 m</span></div>
+            <div class="stat-pill best-pill">🏆 <span id="hud-best">0 m</span></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="low-fuel-alert" class="low-fuel-alert hidden">⚠️ LOW FUEL!</div>
+        </div>
+
+        <div class="hud-right">
+          <button id="hud-sound-btn" class="icon-btn" title="Mute / Unmute">🔊</button>
+          <button id="hud-pause-btn" class="icon-btn" title="Pause (Esc)">⏸</button>
+        </div>
+      </div>
+
+      <!-- Bottom HUD: Pedals & Analog Gauges -->
+      <div class="hud-bottom">
+        <button id="pedal-brake" class="pedal-btn brake-pedal" aria-label="Brake / Tilt Down">
+          <span class="pedal-label">BRAKE</span>
+          <span class="pedal-key">◀ A</span>
+        </button>
+
+        <div class="gauges-wrap">
+          <canvas id="gauges-canvas" width="240" height="105"></canvas>
+        </div>
+
+        <button id="pedal-gas" class="pedal-btn gas-pedal" aria-label="Gas / Tilt Up">
+          <span class="pedal-label">GAS</span>
+          <span class="pedal-key">D ▶</span>
+        </button>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="pause-modal" class="modal hidden">
+        <div class="modal-card">
+          <h2>PAUSED</h2>
+          <p id="pause-stage-label">Leh-Ladakh Pass</p>
+          <div class="modal-actions">
+            <button id="resume-btn" class="btn-primary">RESUME</button>
+            <button id="restart-btn" class="btn-secondary">RESTART</button>
+            <button id="quit-btn" class="btn-danger">GARAGE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div id="gameover-modal" class="modal hidden">
+        <div class="modal-card gameover-card">
+          <div id="gameover-badge" class="gameover-badge">OUT OF FUEL!</div>
+          <h2 id="gameover-title">Run Complete</h2>
+          <p id="gameover-reason-text">Your vehicle ran out of fuel.</p>
+          <div class="gameover-stats">
+            <div class="go-stat">
+              <span>Distance Driven</span>
+              <strong id="go-distance">0 m</strong>
+            </div>
+            <div class="go-stat">
+              <span>Best Distance</span>
+              <strong id="go-best">0 m</strong>
+            </div>
+            <div class="go-stat">
+              <span>Coins Earned</span>
+              <strong id="go-coins">+0 🪙</strong>
+            </div>
+            <div class="go-stat">
+              <span>Total Coins</span>
+              <strong id="go-total-coins">0 🪙</strong>
+            </div>
+          </div>
+          <div id="new-record-banner" class="new-record hidden">🎉 NEW STAGE RECORD! 🎉</div>
+          <div class="modal-actions">
+            <button id="go-retry-btn" class="btn-primary">RACE AGAIN ▶</button>
+            <button id="go-garage-btn" class="btn-secondary">BACK TO HOME SCREEN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (non-module so file:// and http:// both work seamlessly) -->
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="terrain.js"></script>
+  <script src="physics.js"></script>
+  <script src="vehicles_art.js"></script>
+  <script src="landmarks_art.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
